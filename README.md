@@ -77,7 +77,7 @@ scripts/
 ## 검수 결과
 
 - `npm run build` 통과 (tsc + vite)
-- `npm test` **55 tests 통과** — 손짓 18(15·30·60fps 포함), 음성 20, 스토어/타이머 17
+- `npm test` **55 tests 통과** — 손짓 18(15·30·60fps 포함), 음성 23, 스토어/타이머 14
 - **실제 손 사진을 가상 카메라(Y4M)로 넣은 엔드투엔드 검증**: MediaPipe가 손을 인식해
   스켈레톤·TRACKING 표시 → 손바닥 1초 유지 → 포모도로 타이머 자동 시작(24:59→24:54)까지 확인.
   증거: `screenshots/desktop-12-hand-tracking-live.png`, `screenshots/desktop-13-camera-hand-page.png`

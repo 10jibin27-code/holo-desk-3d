@@ -95,6 +95,9 @@ export default function DemoHud() {
             <p className="text-[9px] font-bold tracking-[0.2em] text-cream/40">
               {state.timer.mode === 'break' ? 'BREAK' : state.timer.running ? 'RUNNING' : 'READY'}
             </p>
+            <p className="mt-1 font-mono text-[8.5px] tracking-[0.12em] text-holo/45">
+              holo.trendtopichub.com
+            </p>
           </div>
         </div>
       </div>
