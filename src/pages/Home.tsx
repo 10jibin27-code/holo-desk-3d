@@ -118,11 +118,11 @@ export default function Home() {
             <span className="text-[11px] text-dim">카메라 권한은 버튼을 눌러야 요청합니다</span>
           </div>
 
-          <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto sm:mt-4 sm:flex-wrap">
-            <span className="chip shrink-0">💸 무료 · 로그인 없음</span>
-            <span className="chip shrink-0">🔒 영상은 기기 안에서만</span>
-            <span className="chip shrink-0">⚡ 서버 없이 브라우저 실행</span>
-            <span className="chip shrink-0">🎧 사운드 자체 합성</span>
+          <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4">
+            <span className="chip">💸 무료 · 로그인 없음</span>
+            <span className="chip">🔒 영상은 기기 안에서만</span>
+            <span className="chip">⚡ 서버 없이 브라우저 실행</span>
+            <span className="chip">🎧 사운드 자체 합성</span>
           </div>
         </section>
       )}

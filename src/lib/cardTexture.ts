@@ -157,8 +157,8 @@ export function drawCard(
   // 중앙: 큰 인덱스 워터마크 + 구분선 + 5분 블록
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
-  ctx.globalAlpha = active ? 0.13 : 0.07
-  ctx.fillStyle = tag.color
+  ctx.globalAlpha = active ? 0.2 : 0.1
+  ctx.fillStyle = '#c9fbff'
   ctx.font = '900 190px Pretendard, sans-serif'
   ctx.textAlign = 'right'
   ctx.textBaseline = 'alphabetic'

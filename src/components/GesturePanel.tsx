@@ -92,15 +92,7 @@ function drawOverlay(
     }
   }
 
-  if (!landmarks) {
-    if (!sim) {
-      ctx.fillStyle = 'rgba(233, 243, 255, 0.35)'
-      ctx.font = '600 13px Pretendard, sans-serif'
-      ctx.textAlign = 'center'
-      ctx.fillText('손을 비추면 여기에 스켈레톤이 표시됩니다', w / 2, h - 16)
-    }
-    return
-  }
+  if (!landmarks) return
 
   const px = (landmark: Landmark) => ({ x: landmark.x * w, y: landmark.y * h })
   ctx.save()

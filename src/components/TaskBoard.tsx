@@ -131,7 +131,7 @@ export default function TaskBoard({ state, dispatch }: Props) {
                 <button
                   type="button"
                   onClick={() => dispatch({ type: 'removeTask', id: task.id })}
-                  className="hidden h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] text-dim hover:bg-white/6 hover:text-rose-300 group-hover:grid"
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] text-dim/60 opacity-60 transition hover:bg-white/6 hover:text-rose-300 hover:opacity-100 group-hover:opacity-100"
                   aria-label={`${task.title} 삭제`}
                 >
                   ✕

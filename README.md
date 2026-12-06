@@ -50,6 +50,7 @@ public/
   og-cover.png        # 1200×630
 scripts/
   visual-check.cjs    # 데스크톱·모바일·카메라 실브라우저 검수 (스크린샷 포함)
+  hand-e2e.cjs        # 손 사진 Y4M을 가상 카메라로 넣어 인식→타이머까지 확인
   shot.cjs            # 빠른 스크린샷
   og-shot.cjs         # OG 이미지 재생성
   og.html             # OG 이미지 원본
@@ -77,6 +78,9 @@ scripts/
 
 - `npm run build` 통과 (tsc + vite)
 - `npm test` **55 tests 통과** — 손짓 18(15·30·60fps 포함), 음성 20, 스토어/타이머 17
+- **실제 손 사진을 가상 카메라(Y4M)로 넣은 엔드투엔드 검증**: MediaPipe가 손을 인식해
+  스켈레톤·TRACKING 표시 → 손바닥 1초 유지 → 포모도로 타이머 자동 시작(24:59→24:54)까지 확인.
+  증거: `screenshots/desktop-12-hand-tracking-live.png`, `screenshots/desktop-13-camera-hand-page.png`
 - Playwright 실브라우저 (데스크톱 1280×800 / 모바일 390×844 / 가상 카메라)
   - WebGL2 컨텍스트 생성, 캔버스 애니메이션 변화 확인
   - 카드 넘기기·확대·태스크 추가/완료·타이머 카운트다운·사운드 토글·음성 텍스트 명령
@@ -85,6 +89,16 @@ scripts/
   - 모바일 드래그 카드 넘김, 시연 HUD 9:16
 - 콘솔 에러 0건 (데스크톱·모바일·카메라)
 - 스크린샷: `screenshots/`
+
+### 손 사진으로 카메라 경로 재현하기
+
+```bash
+# 1) 손 사진을 640×480 YUV420 Y4M으로 변환 (ffmpeg 이미지 디코더가 없는 환경 대비 Python 사용)
+python3 tools/make-hand-y4m.py palm.jpg palm.y4m
+# 2) 가상 카메라로 앱 실행 + 검증
+HAND_Y4M=$PWD/palm.y4m node scripts/hand-e2e.cjs
+```
+(검수 환경에서 사용한 변환 스크립트는 `tools/make-hand-y4m.py`)
 
 ## 배포 (아직 실행하지 않음 — 승인 후)
 

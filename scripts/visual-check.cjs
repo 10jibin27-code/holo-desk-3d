@@ -25,11 +25,15 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 async function centerClick(locator) {
   try {
     await locator.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-    await sleep(180)
+    await sleep(220)
+    await locator.click({ timeout: 6000 })
+    return
   } catch {
-    /* noop */
+    /* 아래 폴백 */
   }
-  await locator.click()
+  // 레이아웃이 계속 움직이는 경우(내부 스크롤 목록 등)에는 이벤트를 직접 보낸다
+  await locator.dispatchEvent('click')
+  await sleep(150)
 }
 
 async function waitForServer(url, timeout = 30000) {

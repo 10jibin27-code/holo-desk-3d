@@ -125,7 +125,7 @@ export default function HoloStage({ state, dispatch, fullscreen = false }: Props
   return (
     <div
       className={`stage relative w-full touch-pan-y select-none outline-none ${
-        fullscreen ? 'h-[100dvh] rounded-none border-0' : 'h-[clamp(400px,58vh,620px)]'
+        fullscreen ? 'h-[100dvh] rounded-none border-0' : 'h-[clamp(360px,calc(100dvh-415px),620px)]'
       }`}
       tabIndex={0}
       role="application"
@@ -241,7 +241,7 @@ export default function HoloStage({ state, dispatch, fullscreen = false }: Props
       )}
 
       {!state.gestureMode && !failed && !fullscreen && (
-        <p className="pointer-events-none absolute bottom-3 left-1/2 z-[6] -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-void/50 px-3 py-1 text-[10.5px] font-bold text-cream/55 backdrop-blur">
+        <p className="pointer-events-none absolute bottom-3 left-1/2 z-[6] hidden -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-void/50 px-3 py-1 text-[10.5px] font-bold text-cream/55 backdrop-blur sm:block">
           드래그 · ←/→ · 휠로 카드 넘기기
         </p>
       )}
