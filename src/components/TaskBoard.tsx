@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TAG_ORDER, TAGS } from '../lib/constants'
 import type { DeskCommand, DeskState, TaskTag } from '../lib/types'
 
@@ -10,7 +10,16 @@ interface Props {
 export default function TaskBoard({ state, dispatch }: Props) {
   const [title, setTitle] = useState('')
   const [tag, setTag] = useState<TaskTag>('quick')
+  const [memoryNotice, setMemoryNotice] = useState(false)
   const done = state.tasks.filter((task) => task.done).length
+
+  // 카드를 추가하면(보드·음성 모두) 저장 범위를 알린다.
+  useEffect(() => {
+    if (!state.lastAction.startsWith('카드 추가')) return
+    setMemoryNotice(true)
+    const timer = window.setTimeout(() => setMemoryNotice(false), 8000)
+    return () => window.clearTimeout(timer)
+  }, [state.lastAction])
 
   return (
     <section className="holo-panel" aria-labelledby="tasks-title" data-testid="task-board">
@@ -71,6 +80,15 @@ export default function TaskBoard({ state, dispatch }: Props) {
             )
           })}
         </div>
+        {memoryNotice && (
+          <p
+            className="rounded-lg border border-amber/30 bg-amber/10 px-2.5 py-1.5 text-[10px] leading-relaxed text-amber/90"
+            role="status"
+            data-testid="memory-notice"
+          >
+            브라우저 메모리에만 저장되며 새로고침하면 초기화됩니다.
+          </p>
+        )}
       </form>
 
       <ul className="relative z-10 mt-3 max-h-[268px] space-y-1.5 overflow-y-auto pr-1" data-testid="task-list">
@@ -142,7 +160,8 @@ export default function TaskBoard({ state, dispatch }: Props) {
         })}
       </ul>
       <p className="relative z-10 mt-2 text-[10px] text-dim">
-        방향키 ←/→로 카드 이동, Enter로 확대, Space로 타이머. 저장은 브라우저 메모리에만 됩니다.
+        방향키 ←/→로 카드 이동, Enter로 확대, Space로 타이머. 저장은 브라우저 메모리에만 저장되며
+        새로고침하면 초기화됩니다.
       </p>
     </section>
   )

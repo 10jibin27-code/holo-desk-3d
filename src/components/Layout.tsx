@@ -1,12 +1,77 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { CONTACT_EMAIL, SITE_NAME, SITE_TAGLINE } from '../lib/constants'
+import { hideAutoAds } from '../lib/demoAds'
 import { deskStore } from '../lib/store'
 import { useDeskState } from '../lib/useDesk'
+import type { GestureStatus } from '../lib/types'
+
+/** 상단 손짓 버튼 라벨 — 카메라가 없으면 '켜짐'이 아니라 '가상 손 모드'로 보여 준다. */
+function gestureButton(state: { gestureMode: boolean; gestureStatus: GestureStatus }): {
+  label: string
+  tone: 'on' | 'virtual' | 'warn' | 'off'
+} {
+  if (!state.gestureMode) return { label: '🖐️ 손짓 모드', tone: 'off' }
+  switch (state.gestureStatus) {
+    case 'running':
+      return { label: '🖐️ 손짓 켜짐', tone: 'on' }
+    case 'virtual':
+    case 'no-camera':
+      return { label: '🖐️ 가상 손 모드', tone: 'virtual' }
+    case 'permission-denied':
+      return { label: '🖐️ 카메라 권한 거부', tone: 'warn' }
+    case 'error':
+      return { label: '🖐️ 카메라 오류', tone: 'warn' }
+    default:
+      return { label: '🖐️ 카메라 연결 중', tone: 'virtual' }
+  }
+}
+
+const GESTURE_TONE: Record<'on' | 'virtual' | 'warn' | 'off', string> = {
+  on: 'border-mint/45 bg-mint/12 text-mint',
+  virtual: 'border-holo/40 bg-holo/12 text-holo',
+  warn: 'border-amber/45 bg-amber/10 text-amber',
+  off: 'border-holo/30 bg-holo/10 text-holo hover:bg-holo/15',
+}
+
+/** 완료 같은 짧은 결과를 토스트로 보여 준다. */
+function ActionToast() {
+  const state = useDeskState()
+  const [toast, setToast] = useState<{ key: number; text: string } | null>(null)
+
+  useEffect(() => {
+    const action = state.lastAction
+    if (action.startsWith('완료: ')) {
+      setToast({ key: Date.now(), text: `✅ '${action.slice(4)}' 완료 — 다음 카드로` })
+    } else if (action.startsWith('완료 취소: ')) {
+      setToast({ key: Date.now(), text: `↩ '${action.slice(7)}' 완료를 되돌렸어요` })
+    }
+  }, [state.lastAction])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(null), 2600)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  if (!toast) return null
+  return (
+    <div
+      key={toast.key}
+      role="status"
+      aria-live="polite"
+      data-testid="action-toast"
+      className="fixed bottom-5 left-1/2 z-[70] w-max max-w-[90vw] -translate-x-1/2 truncate rounded-full border border-holo/35 bg-void/90 px-4 py-2 text-[11.5px] font-bold text-holo shadow-2xl backdrop-blur"
+    >
+      {toast.text}
+    </div>
+  )
+}
 
 function Header() {
   const state = useDeskState()
   const dispatch = deskStore.dispatch
+  const gesture = gestureButton(state)
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-void/70 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -39,14 +104,11 @@ function Header() {
           <button
             type="button"
             onClick={() => dispatch({ type: 'setGestureMode', on: !state.gestureMode })}
-            className={`hidden rounded-full border px-3.5 py-2 text-[12px] font-black transition sm:inline-flex ${
-              state.gestureMode
-                ? 'border-mint/45 bg-mint/12 text-mint'
-                : 'border-holo/30 bg-holo/10 text-holo hover:bg-holo/15'
-            }`}
+            className={`hidden rounded-full border px-3.5 py-2 text-[12px] font-black transition sm:inline-flex ${GESTURE_TONE[gesture.tone]}`}
             aria-pressed={state.gestureMode}
+            data-testid="header-gesture"
           >
-            {state.gestureMode ? '🖐️ 손짓 켜짐' : '🖐️ 손짓 모드'}
+            {gesture.label}
           </button>
           <button
             type="button"
@@ -125,9 +187,19 @@ export default function Layout() {
 
   useEffect(() => {
     document.body.style.overflow = state.demoMode ? 'hidden' : ''
+    const root = document.documentElement
+    root.classList.toggle('holo-demo', state.demoMode)
     return () => {
       document.body.style.overflow = ''
+      root.classList.remove('holo-demo')
     }
+  }, [state.demoMode])
+
+  // 시연 중에는 Auto ads(좌우 레일·앵커)가 HUD를 가리지 않도록 숨기고, 닫으면 되돌린다.
+  useEffect(() => {
+    if (!state.demoMode) return
+    const restore = hideAutoAds()
+    return restore
   }, [state.demoMode])
 
   useEffect(() => {
@@ -147,6 +219,7 @@ export default function Layout() {
         <Outlet />
       </main>
       {!state.demoMode && <Footer />}
+      {!state.demoMode && <ActionToast />}
     </div>
   )
 }

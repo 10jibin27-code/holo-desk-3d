@@ -77,7 +77,25 @@ scripts/
 ## 검수 결과
 
 - `npm run build` 통과 (tsc + vite)
-- `npm test` **55 tests 통과** — 손짓 18(15·30·60fps 포함), 음성 23, 스토어/타이머 14
+- `npm test` **59 tests 통과** — 손짓 18(15·30·60fps 포함), 음성 23, 스토어/타이머 18
+
+### 2026-12-13 보완 (시연 HUD)
+
+- **시연 중 광고 가드**: Auto ads의 좌우 200×600 레일·앵커 광고는 `<html>` 아래에
+  `position: fixed !important; z-index: 2147483647 !important; display: block !important`로 붙어
+  HUD를 가렸다. `src/lib/demoAds.ts`가 시연 중 그 인라인 display를 `none !important`로 바꾸고
+  (600ms마다 재확인), 시연을 닫으면 원래 값으로 되돌린다. `index.css`의 `html.holo-demo` 규칙은
+  인라인 !important가 없는 광고 자리용 보조 장치다.
+- **시연은 카메라 없이 연다**: `setDemo`가 `gestureMode`를 끄고 `gestureStatus`를 `off`로 바꾼다.
+  시연을 닫아도 카메라는 다시 요청하지 않고, 손짓은 사용자가 따로 켠다(권한 팝업으로 흐름을 끊지 않음).
+- **카메라 없을 때 라벨 동기화**: 트래커 상태(`no-camera`·`permission-denied`·`error`·`virtual`)를
+  스토어에 올려 헤더 버튼이 `손짓 켜짐` 대신 `가상 손 모드`/`카메라 권한 거부`로 바뀌고,
+  패널 배지는 `CAM.X`, 칩은 `가상 손 모드`가 된다.
+- **메모리 고지·완료 토스트**: 카드를 추가하면 `브라우저 메모리에만 저장되며 새로고침하면 초기화됩니다`
+  안내가 보드 안에 8초간 뜨고, 핀치 유지·버튼으로 완료하면 `✅ '카드명' 완료 — 다음 카드로` 토스트가 뜬다.
+- 실브라우저 검수(Playwright, 카메라 없는 환경): 헤더 `가상 손 모드`·`CAM.X` 전환, 시연 진입 시
+  `html.holo-demo` + 인라인 !important 광고 `display: none` → 시연 종료 후 `display: block` 복원,
+  카메라 재요청 없음, 메모리 고지·완료 토스트 표시, 콘솔 에러 0건.
 - **실제 손 사진을 가상 카메라(Y4M)로 넣은 엔드투엔드 검증**: MediaPipe가 손을 인식해
   스켈레톤·TRACKING 표시 → 손바닥 1초 유지 → 포모도로 타이머 자동 시작(24:59→24:54)까지 확인.
   증거: `screenshots/desktop-12-hand-tracking-live.png`, `screenshots/desktop-13-camera-hand-page.png`

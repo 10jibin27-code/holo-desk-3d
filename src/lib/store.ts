@@ -21,6 +21,7 @@ export function createInitialState(): DeskState {
     sound: 'off',
     volume: 55,
     gestureMode: false,
+    gestureStatus: 'off',
     demoMode: false,
     lastAction: '3D 데모 카드가 떠 있습니다. 손짓 없이도 드래그·키보드로 조작하세요.',
   }
@@ -194,6 +195,16 @@ export function reduce(state: DeskState, action: DeskAction, now: number = Date.
       return { ...state, volume: Math.min(100, Math.max(0, Math.round(action.value))) }
     }
     case 'setDemo': {
+      // 시연은 카메라 없이 바로 열린다. 손짓(카메라)은 시연을 닫은 뒤 따로 켠다.
+      if (action.demo && !state.demoMode) {
+        return {
+          ...state,
+          demoMode: true,
+          gestureMode: false,
+          gestureStatus: 'off',
+          lastAction: '숏폼 시연 HUD 켜짐',
+        }
+      }
       return {
         ...state,
         demoMode: action.demo,
@@ -204,8 +215,13 @@ export function reduce(state: DeskState, action: DeskAction, now: number = Date.
       return {
         ...state,
         gestureMode: action.on,
+        gestureStatus: action.on ? 'starting' : 'off',
         lastAction: action.on ? '손짓 모드 켜기' : '손짓 모드 끄기',
       }
+    }
+    case 'gestureStatus': {
+      if (state.gestureStatus === action.status) return state
+      return { ...state, gestureStatus: action.status }
     }
     case 'note': {
       return { ...state, lastAction: action.text }

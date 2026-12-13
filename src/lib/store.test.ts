@@ -51,6 +51,44 @@ describe('reduce — 완료', () => {
     expect(state.tasks[0].done).toBe(false)
     expect(state.activeId).toBe('t1')
   })
+
+  it('완료한 카드 이름을 lastAction으로 남겨 토스트에 쓴다', () => {
+    const state = reduce(createInitialState(), { type: 'complete' }, T0)
+    expect(state.lastAction).toBe('완료: 홀로그램 랜딩 첫 문장 다듬기')
+    expect(state.activeId).toBe('t2')
+  })
+})
+
+describe('reduce — 시연/손짓 분리', () => {
+  it('시연을 열면 카메라(손짓)를 꺼서 권한을 찾지 않는다', () => {
+    let state = createInitialState()
+    state = reduce(state, { type: 'setGestureMode', on: true }, T0)
+    state = reduce(state, { type: 'gestureStatus', status: 'running' }, T0)
+    expect(state.gestureMode).toBe(true)
+
+    state = reduce(state, { type: 'setDemo', demo: true }, T0)
+    expect(state.demoMode).toBe(true)
+    expect(state.gestureMode).toBe(false)
+    expect(state.gestureStatus).toBe('off')
+    expect(state.lastAction).toBe('숏폼 시연 HUD 켜짐')
+  })
+
+  it('시연 중 손짓 명령은 상태만 바꾸지 않고 무시되지 않는다(직접 켜면 다시 동작)', () => {
+    let state = createInitialState()
+    state = reduce(state, { type: 'setDemo', demo: true }, T0)
+    state = reduce(state, { type: 'setGestureMode', on: true }, T0)
+    expect(state.gestureMode).toBe(true)
+    expect(state.gestureStatus).toBe('starting')
+  })
+
+  it('카메라가 없으면 상태가 no-camera로 남고 끄면 off로 돌아간다', () => {
+    let state = reduce(createInitialState(), { type: 'setGestureMode', on: true }, T0)
+    state = reduce(state, { type: 'gestureStatus', status: 'no-camera' }, T0)
+    expect(state.gestureStatus).toBe('no-camera')
+    expect(state.gestureMode).toBe(true)
+    state = reduce(state, { type: 'setGestureMode', on: false }, T0)
+    expect(state.gestureStatus).toBe('off')
+  })
 })
 
 describe('reduce — 추가/삭제', () => {

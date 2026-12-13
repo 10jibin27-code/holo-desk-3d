@@ -11,7 +11,12 @@ export default function DemoHud() {
   const tag = active ? (TAGS[active.tag] ?? TAGS.quick) : null
   const clock = new Date(now)
   const stamp = `${String(clock.getHours()).padStart(2, '0')}:${String(clock.getMinutes()).padStart(2, '0')}:${String(clock.getSeconds()).padStart(2, '0')}`
-  const toast = /HUD|시연 모드/.test(state.lastAction) ? '' : state.lastAction
+  const rawToast = state.lastAction
+  const toast = /HUD|시연 모드/.test(rawToast)
+    ? ''
+    : rawToast.startsWith('완료: ')
+      ? `✅ '${rawToast.slice(4)}' 완료 — 다음 카드로`
+      : rawToast
   const [chromeVisible, setChromeVisible] = useState(true)
 
   useEffect(() => {
@@ -87,6 +92,9 @@ export default function DemoHud() {
               <span className="rounded-full border border-white/15 px-2 py-0.5">🤏 1.1초 = 완료</span>
               <span className="rounded-full border border-white/15 px-2 py-0.5">🖐️ 1초 = 타이머</span>
             </div>
+            <p className="mt-1.5 text-[8.5px] font-bold text-cream/35">
+              시연은 카메라 없이 재생됩니다 · 손짓은 시연을 닫은 뒤 따로 켜기
+            </p>
           </div>
           <div className="shrink-0 text-right">
             <p className="num text-[30px] font-black leading-none text-holo sm:text-[36px]">

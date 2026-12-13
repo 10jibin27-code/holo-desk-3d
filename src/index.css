@@ -342,3 +342,19 @@
     animation: none !important;
   }
 }
+
+/* ── 시연 HUD ───────────────────────────────────────────────────────
+ * 15초 시연 모드에서는 화면을 채우는 3D 홀로그램 위에 Auto ads(좌우 200×600
+ * 레일, 하단 앵커)가 겹쳐 HUD를 가린다. 시연 중에는 광고 영역을 비노출로
+ * 처리한다. 광고 요소는 애드센스 스크립트가 <html> 아래에 붙이므로 html
+ * 클래스로 범위를 잡는다. 시연을 닫으면 클래스가 빠져 원래대로 돌아온다.
+ */
+html.holo-demo ins.adsbygoogle,
+html.holo-demo ins.adsbygoogle-noablate,
+html.holo-demo .adsbygoogle-noablate,
+html.holo-demo [data-anchor-status],
+html.holo-demo iframe[id^='aswift'],
+html.holo-demo iframe[id^='google_ads_iframe'] {
+  display: none !important;
+  visibility: hidden !important;
+}

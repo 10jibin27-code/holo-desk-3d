@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GestureEngine, type GestureTelemetry, type Landmark } from '../lib/gesture'
 import { HandTracker, type TrackerStatus } from '../lib/handTracker'
 import { HandSimulator, type SimAction } from '../lib/handSim'
-import type { DeskCommand, DeskState, GestureEvent } from '../lib/types'
+import type { DeskCommand, DeskState, GestureEvent, GestureStatus } from '../lib/types'
 
 interface Props {
   state: DeskState
@@ -178,6 +178,13 @@ export default function GesturePanel({ state, dispatch }: Props) {
     }
   }
 
+  // 상단 헤더 버튼이 '손짓 켜짐'이라고 우기는 동안 카메라가 없을 수 있다.
+  // 실제 트래커 상태를 스토어에 올려 버튼·배지·CAM 라벨을 같은 값으로 맞춘다.
+  const publishStatus = (next: TrackerStatus | GestureStatus) => {
+    const status: GestureStatus = next === 'idle' ? 'starting' : next
+    dispatch({ type: 'gestureStatus', status })
+  }
+
   const publish = (next: GestureTelemetry, force = false) => {
     const now = performance.now()
     const prev = publishRef.current
@@ -206,11 +213,13 @@ export default function GesturePanel({ state, dispatch }: Props) {
 
     if (!enabled) {
       setStatus('idle')
+      publishStatus('off')
       return
     }
 
     if (simMode) {
       setStatus('running')
+      publishStatus('virtual')
       let raf = 0
       let lastVirtual = 0
       const feed = (t: number) => {
@@ -243,11 +252,13 @@ export default function GesturePanel({ state, dispatch }: Props) {
     const video = videoRef.current
     if (!video) return
     setStatus('starting')
+    publishStatus('starting')
     const tracker = new HandTracker({
       video,
       fps: window.matchMedia('(pointer: coarse)').matches ? 20 : 30,
       onStatus: (next, message) => {
         setStatus(next)
+        publishStatus(next)
         if (message) setDetail(message)
       },
       onLandmarks: (landmarks, time, aspect) => {
@@ -274,6 +285,20 @@ export default function GesturePanel({ state, dispatch }: Props) {
     setSimRunning(true)
     simRef.current.play(action, performance.now())
   }
+
+  // 카메라를 못 쓴 상태 — 버튼은 '켜짐'이 아니라 '가상 손 모드'로 보여 준다.
+  const cameraUnavailable =
+    enabled && !simMode && (status === 'no-camera' || status === 'permission-denied' || status === 'error')
+  const modeChip = !enabled
+    ? '꺼짐'
+    : simMode
+      ? '가상 손'
+      : cameraUnavailable
+        ? '가상 손 모드'
+        : status === 'starting' || status === 'loading'
+          ? '연결 중'
+          : '켜짐'
+  const camLabel = simMode ? 'SIM.HAND' : cameraUnavailable ? 'CAM.X' : 'CAM.0'
 
   const headline =
     status === 'running' && telemetry.present
@@ -326,18 +351,25 @@ export default function GesturePanel({ state, dispatch }: Props) {
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${
             enabled
-              ? 'border-mint/40 bg-mint/10 text-mint'
+              ? cameraUnavailable || simMode
+                ? 'border-holo/40 bg-holo/10 text-holo'
+                : 'border-mint/40 bg-mint/10 text-mint'
               : 'border-white/12 bg-white/5 text-mist'
           }`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${enabled ? 'bg-mint' : 'bg-dim'}`} />
-          {enabled ? '켜짐' : '꺼짐'}
+          <span className={`h-1.5 w-1.5 rounded-full ${enabled ? 'bg-current' : 'bg-dim'}`} />
+          {modeChip}
         </span>
       </div>
 
       <p className="relative z-10 mt-2 text-[12px] leading-relaxed text-mist" data-testid="gesture-status">
         {headline}
         {detail && <span className="mt-1 block text-[11px] text-amber">{detail}</span>}
+        {cameraUnavailable && (
+          <span className="mt-1 block text-[11px] text-mist/80">
+            카메라 없이도 동작합니다. 아래 <strong className="text-holo">가상 손</strong> 버튼으로 스와이프·핀치를 연습해 보세요.
+          </span>
+        )}
       </p>
 
       <div className="relative z-10 mt-3 overflow-hidden rounded-2xl border border-white/10 bg-void/70">
@@ -361,7 +393,7 @@ export default function GesturePanel({ state, dispatch }: Props) {
           />
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-2.5">
             <span className="rounded-md bg-void/70 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.18em] text-holo/80">
-              {simMode ? 'SIM.HAND' : 'CAM.0'}
+              {camLabel}
             </span>
             {telemetry.present && (
               <span className="rounded-md bg-mint/15 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.14em] text-mint">

@@ -13,6 +13,17 @@ export interface HoloTask {
 
 export type SoundTrack = 'off' | 'lofi' | 'white' | 'rain'
 
+/** 손짓(카메라) 입력의 실제 상태 — 상단 버튼 라벨을 이 값으로 맞춘다. */
+export type GestureStatus =
+  | 'off'
+  | 'starting'
+  | 'loading'
+  | 'running'
+  | 'permission-denied'
+  | 'no-camera'
+  | 'error'
+  | 'virtual'
+
 export type TimerMode = 'idle' | 'focus' | 'break'
 
 export interface TimerState {
@@ -38,6 +49,8 @@ export interface DeskState {
   volume: number
   /** 손짓 모드(웹캠) 켜짐 여부 */
   gestureMode: boolean
+  /** 손짓 입력의 실제 상태(카메라 없음·가상 손 등) */
+  gestureStatus: GestureStatus
   /** 숏폼 시연 HUD */
   demoMode: boolean
   /** 마지막으로 실행한 명령의 사람이 읽을 설명 */
@@ -60,6 +73,7 @@ export type DeskCommand =
   | { type: 'volume'; value: number }
   | { type: 'setDemo'; demo: boolean }
   | { type: 'setGestureMode'; on: boolean }
+  | { type: 'gestureStatus'; status: GestureStatus }
   | { type: 'note'; text: string }
 
 export interface GestureEvent {
