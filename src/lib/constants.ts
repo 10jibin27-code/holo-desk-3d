@@ -4,8 +4,8 @@ export const SITE_URL = 'https://holo.trendtopichub.com'
 export const SITE_NAME = 'HoloDesk 3D'
 export const SITE_TAGLINE = '손짓·음성으로 조작하는 3D 홀로그램 작업실'
 export const CONTACT_EMAIL = '10jibin27@gmail.com'
-/** future 앱과 같은 계정의 슬롯. 승인 후 holo 전용 슬롯으로 교체 예정. */
-export const ADSENSE_SLOT = '1577792542'
+/** holo 전용 광고 단위(holo-feed) 슬롯. */
+export const ADSENSE_SLOT = '3709158488'
 
 export interface TagMeta {
   id: TaskTag
